@@ -15,25 +15,126 @@
 [init]
   defaultBranch = main
 
+
+### Colors
+# Supported colors: [normal, black, red, green, yellow, blue, magenta, cyan, white]
+# Supported colors alternatives: hexadecimal color codes like #ff0000, ANSI 256 color values if supported.
+# Supported attributes: [bold, dim, ul, blink, reverse] ul: underline, reverse: swap foreground and background
+
 [color]
-  # enable colors for supporting terminals
+	# Colors handling on supported terminals, possible values are [auto|always|false]
   ui = auto
 
+[color "branch"]
+	# Colors for git branch
+  current = green bold		# current branch 
+  local = cyan						# local branch 
+	upstream = magenta			# remote branch ref in refs/remotes 
+	remote = red						# upstream tracking branch 
+
+[color "status"]
+	# Colors for git status
+	header = normal							# Regular status area text
+	branch = green bold					# current branch name
+	nobranch = red							# warning on detached HEAD
+	added = green								# Added or updated files to be committed
+	changed = yellow						# Changes not staged for commit
+	unmerged = magenta					# files with unmerged changes
+	untracked = red							# Untracked files by Git
+
 [color "decorate"]
-  HEAD = red bold
+	# Colors for git log --decorate
+  HEAD = red
   branch = green
   remoteBranch = magenta
-  stash = blue
+  stash = red
   tag = yellow bold
 
-[color "branch"]
-  current = red bold
-  local = green
-  remote = magenta
+[color "diff"]
+	# Colors for git diff
+	old = red
+	new = green
+	meta = yellow
+	frag = cyan
+
+[alias]
+  st = status                         # status
+	rv = remote -v											# show remotes (verbose)
+
+  br = branch                         # branch
+  bv = branch -vv											# branch (full verbose)
+  co = checkout                       # switch branches or restore working tree files
+  cb = checkout -b                		# create a new branch and switch to it
+
+  ci = commit                         # commit
+  cm = commit -m                      # commit with message
+  amend = commit --amend              # amend last commit
+  reword = !git amend									# alias to amend
+  cp = cherry-pick -x                 # play a commit on top of current branch
+
+  last = log -1 HEAD                  # print last commit
+  uncommit = reset --soft HEAD~1			# uncommit and keep changes in stage
+  undo = !git uncommit                # alias to uncommit
+  unstage = reset HEAD                # remove files from index (tracking)
+  untrack = rm --cached								# remove file from stage and keep it in working directory
+
+	rb = rebase													# rebase
+  rc = rebase --continue              # continue rebase
+  rs = rebase --skip                  # skip rebase
+  ra = rebase --abort                 # abort rebase
+
+  sh = stash													# stash changes
+  sh-list = stash list								# list stashes
+  sh-apply = stash apply							# apply stash (restore changes)
+  sh-drop = stash drop								# drop stashes (destory changes)
+
+  # log
+	lg = log --graph --pretty=tformat:'%C(red)%h%C(auto) - %<(72,trunc)%s %C(green)< %an | %cr >%C(reset)'
+	short = log --date=short --pretty=tformat:'%C(red)%h%C(reset) %C(green)[ %cd | %cn ]%C(reset) %s%C(reset)'
+  shortnb = log --date=short --pretty=tformat:'%h [ %cd | %cn ] %s'
+	changes = log --date=short --name-status --pretty=tformat:'%C(red)%h%C(reset) %C(green)[ %cd | %cn ]%C(reset) %s%C(reset)'
+  
+	# actions
+	push-lease = push --force-with-lease
+	prune-tags = !git tag -l | xargs git tag -d && git fetch -t
+	reset-upstream = !git reset --hard origin/$(git rev-parse --abbrev-ref HEAD)
+	delete-local-merged = !git branch --merged | egrep -wv "$(git config init.defaultBranch || echo 'main|master')" | xargs git branch -d
+  ls-alias = !git config --get-regexp alias 	# list available aliases
+  ls-local-commits = "!git short @{push}.."		# list non-pushed commits
+  who = shortlog -sne													# stats
+
+[status]
+  # traverse untracked directories to display contents
+	# may take some time in a large working tree.
+  showUntrackedFiles = all
+
+[diff]
+  # Instead of a/b to indicate the changed files
+	# Uses meaningfull initials (i: index, w: work tree, c: commit, o: object)
+  mnemonicPrefix = true
+  renames = copy						# copy and rename detection
+  tool = vscode							# default tool invoked by `git difftool`
+
+[difftool "vscode"]
+  cmd = code --wait --diff "$LOCAL" "$REMOTE"
+
+[difftool "filemerge"]
+  cmd = opendiff "$LOCAL" "$REMOTE"
 
 [difftool "sourcetree"]
-  cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-  path = 
+	cmd = opendiff "$LOCAL\" "$REMOTE\"
+
+[merge]
+	# 3 way merge method showing common-ancestor in conflict hunks
+	conflictstyle = diff3
+	# merge strategy: fast-forward by default
+  ff = true
+
+[mergetool]
+	keepBackup = false					# post merge backup files clean up
+	keepTemporaries = false			# post merge temp files clean up
+	writeToTemp = true					# create temp files in a dedicated dir
+	prompt = false							# accept file prompts when launching merge tools
 
 [mergetool "sourcetree"]
   cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
@@ -43,87 +144,45 @@
   gpgsign = true
   template = ~/.stCommitMsg
 
-[alias]
-  # checkout
-  co = checkout                       # checkout
-  cob = checkout -back                # checkout to new branch
+[pull]
+  # pull strategy: fetch than rebase preserving merge commits
+	# values are [true: old versions, preserve: >= 1.8.5, merges: >= 2.18]
+  rebase = merges
 
-  # branch
-  b = branch                          # branch
-  br = branch                         # branch
-  bv = branch -v                      # branch (verbose)
+[push]
+  # push only current branch to its upstream tracked target
+  default = upstream
+  # avoid combining annotated tags t ocommits when pushing
+  followTags = false
 
-  # commit
-  ci = commit                         # commit
-  cm = commit -m                      # commit with message
-  amend = commit --amend              # amend last commit
+[rebase]
+  # Auto stash current Working directory and stage before start a rebase
+  autoStash = true
 
-  # status
-  s = status                          # status
-  st = status                         # status
+[rerere]
+  # Reuse Recorded Resolution
+  enabled = true
+	autoupdate = true
 
-  # rebase
-  rc = rebase --continue              # continue rebase
-  rs = rebase --skip                  # skip rebase
-  ra = rebase --abort                 # abort rebase
-  rcontinue = rebase --continue       # continue rebase
-  rskip = rebase --skip               # skip rebase
-  rabort = rebase --abort             # abort rebase
+[tag]
+  # Sort tags as version numbers and not char order
+  sort = version:refname
 
-  # cherry-pick
-  cp = cherry-pick -x                 # play a commit on top of current branch
-  cpick = cherry-pick -x              # play a commit on top of current branch
-
-  # stash
-  sh = stash                          # stash changes
-  shlist = stash list                 # list stashes
-  shapply = stash apply               # apply stash (restore changes)
-  shdrop = stash drop                 # drop stashes (destory changes)
-
-  # log
-  lg = log --graph --decorate --pretty=format:'%C(yellow)%h%C(white) -%C(auto)%d%C(reset) %s %C(green)(%cr) %C(cyan)<%an>%C(reset)'
-  oneline = log --graph --decorate --pretty=oneline --abbrev-commit
-  changes = log --pretty=format:'%C(yellow)%h%C(reset) %cr by %C(cyan)%cn%C(reset): %C(green)%s%C(reset)' --name-status
-  short = log --pretty=format:'%C(yellow)%h%C(reset) - %C(green)%cd%C(reset) - %C(cyan)%cn%C(reset) :: %C(reset)%s%C(reset)' --date=short
-  shortnocolor = log --pretty=format:'%h - %cd - %cn :: %s' --date=short
-
-  # history / reset
-  last = log -1 HEAD                  # print last commit
-  uncommit = reset --soft HEAD^       # go back before last commit, with files in uncommitted state
-  undo = !git uncommit                # same as uncommit
-  unstage = reset HEAD                # remove files from index (tracking)
-
-  # remote
-  rv = remote -v                      # show remotes (verbose)
-
-  # tags
-  prunetags = !git tag -l | xargs git tag -d && git fetch -t
-
-  # stats
-  who = shortlog -sne
-
+[versionsort]
+	# tag version sorting for pre-releases version
+	# those will appear before the main version
+  suffix = -alpha
+  suffix = .alpha
+  suffix = -beta
+  suffix = .beta
+  suffix = -rc
+  suffix = .rc
 
 [filter "lfs"]
   clean = git-lfs clean -- %f
   smudge = git-lfs smudge -- %f
   process = git-lfs filter-process
   required = true
-
-[pull]
-  # preserve merge commits on pull
-  rebase = merges
-
-[push]
-  # push should only carry the current branch when pushing to target
-  default = upstream
-
-[rerere]
-  # Reuse Recorded Resolution
-  enabled = true
-
-[tag]
-  # Sort tags as version numbers and not char order
-  sort = version:refname
 
 [include]
   path = ~/.gitconfig.user
