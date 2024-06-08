@@ -84,7 +84,8 @@ cli_tools=(
   "mas"
   "rsync"
   "screen"
-  "tmux"
+  "starship"        # Cross-shell prompt for astronauts
+  "tmux"            # Terminal multiplexer
   "tree"
   "vitorgalvao/tiny-scripts/cask-repair"
   "wifi-password"   # Show recorded WiFi password
@@ -360,15 +361,6 @@ print_title "Brew packages installation DONE!\n"
 echo
 print_title "Dotfiles installation\n"
 dotfiles_symlink "home_files"
-
-
-echo
-print_title "Bash Powerline installation\n"
-# Zsh is default shell in macOS 10.15+
-# Needs bash_profile under bash
-bash;source ~/.bash_profile
-pip install --user powerline-gitstatus
-pip install --user powerline-status
 
 
 echo

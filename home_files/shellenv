@@ -143,16 +143,6 @@ load_jenv () {
   fi
 }
 
-_prompt_powerline () {
-  local POWERLINE_BASH="$PYTHON_USER_SITE/powerline/bindings/bash/powerline.sh"
-  if [[ -s $POWERLINE_BASH ]]; then
-    powerline-daemon -q
-    POWERLINE_BASH_CONTINUATION=1
-    POWERLINE_BASH_SELECT=1
-    source $POWERLINE_BASH
-  fi
-}
-
 # Java home
 javahome() {
   unset JAVA_HOME
@@ -184,6 +174,14 @@ bash_completion() {
 	fi
 }
 
+# Initialize starship prompt
+_init_starship() {
+  if command -v starship &>/dev/null; then
+    export STARSHIP_CONFIG=~/.config/starship/starship.toml
+    eval "$(starship init bash)"
+  fi
+}
+
 # Initialize zoxide navigation
 _init_zoxide() {
     if command -v zoxide &>/dev/null; then
@@ -192,6 +190,7 @@ _init_zoxide() {
 }
 
 _load_common_commands() {
+  _init_starship
   _init_zoxide
 }
 
