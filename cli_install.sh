@@ -64,6 +64,7 @@ brew_batch_install shells[@]
 echo
 print_title "Install cli tools\n"
 cli_tools=(
+  "1password-cli"
   "autoconf"
   "binutils"
   "coreutils"
@@ -111,6 +112,7 @@ developer_tools=(
   "gh"                              # GitHub command-line tool
   "git"
 	"git-extras"                      # Small git utilities
+  "git-filter-repo"                 # Rewrite git repository history
   "git-lfs"
   "git-quick-stats"
   "gnutls"
