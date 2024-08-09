@@ -52,6 +52,12 @@ fi
 
 
 echo
+print_title "Register Brew Taps:\n"
+taps=()
+brew_register_taps taps[@]
+
+
+echo
 print_title "Install Shells:\n"
 shells=(
   "bash"
@@ -84,6 +90,7 @@ cli_tools=(
   "mailsy"          # Generate temporary email address
   "mas"
   "neofetch"        # Customisable system info script
+  "neovim"          # Vim-fork focused on extensibility and agility
   "rsync"
   "screen"
   "starship"        # Cross-shell prompt for astronauts
@@ -95,6 +102,7 @@ cli_tools=(
   "zoxide"
 )
 brew_batch_install cli_tools[@]
+
 
 echo
 print_title "Install developer cli tools\n"
@@ -183,12 +191,14 @@ ui_apps=(
   "angry-ip-scanner"
   "anydesk"
   "appcleaner"
+  "arc"                     # Chromium based browser
   "asset-catalog-tinkerer"
 	"Bluesnooze"
   "brave-browser"
   "cakebrew"
   "dbeaver-community"
   "dbngin"
+  "devtoys"                 # Common development utilities
 	"figma"
   "firefox"
   "flixtools"
@@ -203,10 +213,12 @@ ui_apps=(
   "keepingyouawake"
 	"keycastr"
   "keyclu"
+  "localsend"                 # Open-source cross-platform alternative to AirDrop
 	"maccy"
   "maciasl"
   "monitorcontrol"
-	"notion"
+  "ngrok"                     # Reverse proxy, secure introspectable tunnels to localhost
+  "notion"
 	"obsidian"
   "opera"
   "paw"
@@ -221,6 +233,7 @@ ui_apps=(
 	"sourcetree"
   "spotify"
   "transmission"
+  "transnomino"             # Batch rename utility
   "typora"
   "visual-studio-code"
   "vlc"
