@@ -95,6 +95,7 @@ cli_tools=(
   "screen"
   "starship"        # Cross-shell prompt for astronauts
   "tmux"            # Terminal multiplexer
+  "tpm"             # Plugin manager for tmux
   "tree"
   "vitorgalvao/tiny-scripts/cask-repair"
   "wifi-password"   # Show recorded WiFi password
@@ -193,6 +194,7 @@ ui_apps=(
   "appcleaner"
   "arc"                       # Chromium based browser
   "asset-catalog-tinkerer"
+  "beeper"                    # Universal chat app powered by Matrix
 	"Bluesnooze"
   "brave-browser"
   "cakebrew"
@@ -204,15 +206,18 @@ ui_apps=(
   "flixtools"
   "fork"
   "google-chrome"
+  "hammerspoon"             # macOS automation tool
   "handbrake"
   "iina"
   "imageoptim"
   "intellij-idea-ce"
 	"ios-app-signer"
   "iterm2"
+  "itsycal"                   # Menu bar calendar
   "keepingyouawake"
 	"keycastr"
   "keyclu"
+  "latest"                    # Shows latest app updates
   "localsend"                 # Open-source cross-platform alternative to AirDrop
 	"maccy"
   "maciasl"
@@ -222,8 +227,10 @@ ui_apps=(
 	"obsidian"
   "opera"
   "paw"
+  "pearcleaner"             # Remove apps & leftover files
 	"pinentry-mac"
 	"proxyman"
+  "raycast"                   # Spotlight replacement
   "react-native-debugger"
   "rectangle"
 	"sloth"
@@ -233,7 +240,7 @@ ui_apps=(
 	"sourcetree"
   "spotify"
   "transmission"
-  "transnomino"             # Batch rename utility
+  "transnomino"               # Batch rename utility
   "typora"
   "visual-studio-code"
   "vlc"
@@ -262,7 +269,8 @@ brew_batch_install ql_plugins[@]
 echo
 print_title "Install ScreenSavers (Cask)\n"
 screensavers=(
-  "aerial"
+  "aerial"    # Apple TV Aerial screensaver
+  "fliqlo"    # Flip clock screensaver
 )
 brew_batch_install screensavers[@]
 
