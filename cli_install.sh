@@ -4,6 +4,7 @@
 source ./std.sh
 source ./pretty-print.sh
 source ./install_helper.sh
+source ./home_files/shellenv
 
 
 ### ENVIRONMENT DETECTION ###
@@ -118,6 +119,7 @@ print_title "Install developer cli tools\n"
 developer_tools=(
   "ack"
   "android-commandlinetools"
+  "asdf"                            # Extendable version manager
   "boost"
   "carthage"
   "chisel"
@@ -138,15 +140,9 @@ developer_tools=(
   "ios-deploy"                # CLI to Install and debug iPhone apps
   "jq"
   "mitmproxy"
-  "node"
-  "nvm"
   "ocaml"
-  "openjdk"
-  "openjdk@11"
-  "openjdk@17"
   "gradle"
   "perl"
-  "pnpm"
   "python"
   "ruby"
   "sonar-scanner"
@@ -156,7 +152,6 @@ developer_tools=(
   "tig"
   "tuist"                     # Manage Xcode projects
   "vim"
-  "volta"
   "watch"
   "watchman"
   "wdiff"
@@ -165,7 +160,6 @@ developer_tools=(
   "xcode-build-server"        # Build server for integrating Xcode with sourcekit-lsp
   "xcodegen"                  # Generate Xcode project from a spec file
   "xcodes"                    # Manage multiple versions of Xcode
-  "yarn"
 )
 brew_batch_install developer_tools[@]
 
@@ -394,18 +388,6 @@ if [ "$ENV_ARCH_NAME" == "$ENV_ARCH_X86_64" ]; then
 fi
 
 
-# Registering different Java versions, v18 available but not yet supported by some tools like Gradle
-echo
-print_title "Java Virtual Machines registration (Version 11, 17)\n"
-JAVA_PATH_11=$(brew --prefix openjdk@11 2> /dev/null)
-JAVA_PATH_17=$(brew --prefix openjdk@17 2> /dev/null)
-JVM_HOME="/Library/Java/JavaVirtualMachines"
-JDK_NAME="openjdk.jdk"
-
-[[ -d "$JAVA_PATH_11" ]] && sudo ln -sfn "$JAVA_PATH_11/libexec/$JDK_NAME" "$JVM_HOME/openjdk@11.jdk"
-[[ -d "$JAVA_PATH_17" ]] && sudo ln -sfn "$JAVA_PATH_17/libexec/$JDK_NAME" "$JVM_HOME/openjdk@17.jdk"
-
-
 echo
 print_title "Cleanup\n"
 brew cleanup -s
@@ -425,6 +407,33 @@ echo
 print_title "Update user default Shell (Requires Password):\n"
 add_acceptable_shell `command -v bash` default
 add_acceptable_shell `command -v zsh`
+
+
+if command -v asdf &> /dev/null; then
+  mkdir -p "$HOME/.asdf"
+  _init_asdf
+
+  # Install asdf plugins
+  echo
+  print_title "Install asdf plugins\n"
+  asdf_plugins=( "nodejs" "pnpm" "java" "yarn" )
+  asdf_batch_install_plugins asdf_plugins[@]
+
+  # Install asdf tool versions (tool:version:set_home[true/false])
+  echo
+  print_title "Install asdf tool versions\n"
+  asdf_versions=(
+    "nodejs:lts:true"           # Install Node.js LTS and set as global
+    "nodejs:latest:false"       # Install Node.js latest
+    "pnpm:latest:true"          # Install pnpm latest and set as global (requires Node.js)
+    "yarn:latest:true"          # Install yarn latest and set as global (requires Node.js)
+    "java:8:false"              # Install latest Java 8 (reference version)
+    "java:17:false"             # Install latest Java 17
+    "java:21:true"              # Install latest Java 21 LTS and set as global
+    "java:latest:false"         # Install latest Java version
+  )
+  asdf_batch_install_versions asdf_versions[@]
+fi
 
 
 echo
