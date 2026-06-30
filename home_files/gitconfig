@@ -217,3 +217,5 @@
 
 [include]
 	path = ~/.gitconfig.user
+[gpg]
+	program = /opt/homebrew/bin/gpg
