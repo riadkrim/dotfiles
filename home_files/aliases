@@ -11,6 +11,9 @@ alias cd2="cd ../.."
 alias cd3="cd ../../.."
 alias cd4="cd ../../../.."
 
+# Editors
+alias agy-ide="agy-ide ."
+
 # search
 alias grep="grep --color=auto"
 
@@ -85,6 +88,12 @@ fi
 # Always start Nushell with dotfiles-managed config and env files
 if command -v nu &> /dev/null; then
 	alias nu='command nu --config "$HOME/.config/nushell/config.nu" --env-config "$HOME/.config/nushell/env.nu"'
+fi
+
+# Private aliases and functions, kept outside this repository
+if [[ -r ~/.aliases.private ]]; then
+	# shellcheck source=/dev/null
+	source ~/.aliases.private
 fi
 
 ### npkill - node_modules cleaner (fallback to npx if binary not in PATH)
