@@ -272,13 +272,22 @@ _init_atuin() {
 	eval "$(atuin init "$1")"
 }
 
+# Keep redirected output byte-for-byte intact for scripts and pipelines.
+_display_cat() {
+	if [ -t 1 ]; then
+		bat -n "$@"
+	else
+		command cat "$@"
+	fi
+}
+
 # Initialize bat (cat replacement)
 _init_bat() {
 	if ! command -v bat &> /dev/null; then
 		return 1
 	fi
 	export BAT_THEME=Coldark-Dark
-	alias cat="bat -n"
+	alias cat="_display_cat"
 }
 
 # Initialize carapace completion
