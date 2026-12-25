@@ -12,7 +12,7 @@
 # -r:         backslash is considered to be part of the line.
 
 
-DOTFILES_SOURCE_REPO=https://github.com/rkrim/dotfiles.git
+DOTFILES_SOURCE_REPO=https://github.com/riadkrim/dotfiles.git
 DOTFILES_DEFAULT_DESTINATION=~/Developer/dotfiles
 EXIT_FAILURE=1
 

@@ -20,7 +20,7 @@ Requirements: macOS, Bash, Git, and an internet connection.
 Run this one-liner to install everything:
 
 ```bash
-/bin/bash <(curl -fsSL https://raw.githubusercontent.com/rkrim/dotfiles/main/dotfiles_installer.sh)
+/bin/bash <(curl -fsSL https://raw.githubusercontent.com/riadkrim/dotfiles/main/dotfiles_installer.sh)
 ```
 
 This will:
@@ -35,7 +35,7 @@ This will:
 Want to install somewhere else? Just specify the path:
 
 ```bash
-/bin/bash <(curl -fsSL https://raw.githubusercontent.com/rkrim/dotfiles/main/dotfiles_installer.sh) '~/my-custom-path'
+/bin/bash <(curl -fsSL https://raw.githubusercontent.com/riadkrim/dotfiles/main/dotfiles_installer.sh) '~/my-custom-path'
 ```
 
 ## 📋 What Gets Installed
@@ -55,7 +55,7 @@ Want to install somewhere else? Just specify the path:
 - **Productivity** - Obsidian, Notion, Zen Browser, Syncthing, LocalSend, and more
 - **AI-oriented** - Claude, OpenCode, Ollama, Jan, and more
 - App Store applications via `mas`
-- See [`cli_install.sh`](https://github.com/rkrim/dotfiles/blob/main/cli_install.sh) for the complete installation list
+- See [`cli_install.sh`](https://github.com/riadkrim/dotfiles/blob/main/cli_install.sh) for the complete installation list
 
 ## 🔧 Manual Installation
 
@@ -63,7 +63,7 @@ If you prefer to review before installing:
 
 ```bash
 # Clone the repository
-git clone https://github.com/rkrim/dotfiles.git ~/Developer/dotfiles
+git clone https://github.com/riadkrim/dotfiles.git ~/Developer/dotfiles
 
 # Review the scripts
 cd ~/Developer/dotfiles
