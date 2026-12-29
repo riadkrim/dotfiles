@@ -74,12 +74,9 @@ fi
 echo
 print_title "Register Brew Taps:\n"
 taps=(
-	"agentwrapper/tap"
 	"can1357/tap"
 	"openai/tools"
 	"santosh7017/androidfilesync"
-	"slp/krunkit"
-	"sw33tlie/macshot"
 	"vitorgalvao/tiny-scripts"
 	"xykong/tap"
 )
@@ -224,6 +221,7 @@ developer_tools=(
 	"nss"												# Libraries for security-enabled client and server applications
 	"ocaml"
 	"gradle"
+	"pinentry-mac"
 	"podman"										# Tool for managing OCI containers and pods
 	"perl"
 	"ruby"
@@ -314,7 +312,6 @@ ai_apps=(
 	"ollama-app"								# Discover, download, and run local LLMs
 	"onlook"										# Open-Source AI-First Design tool
 	"opcode"										# Claude Code desktop companion
-	"opencode"									# Open-Source AI coding assistant
 	"opencode-desktop"					# Open-Source AI coding assistant (Electron based)
 	"openusage"									# AI usage tracker for Claude Code, Cursor, Codex, Copilot and more
 	"perplexity"								# AI-powered answer engine with Personal Computer agent
@@ -330,6 +327,7 @@ ai_tools=(
 	"antigravity-cli"						# Antigravity CLI — terminal interface for agents (agy)
 	"herdr"											# Agent multiplexer that lives in your terminal
 	"omp"												# Coding agent with the IDE wired in
+	"anomalyco/tap/opencode-v2"			# Open-Source AI coding assistant
 	"pi-coding-agent"						# AI agent toolkit / coding agent from the command-line
 	"skills"										# Open agent skills ecosystem CLI (skills.sh)
 )
@@ -355,13 +353,11 @@ ui_apps=(
 	"asset-catalog-tinkerer"
 	"atuin-desktop"							# A modern, easy-to-use shell history manager
 	"aya"												# Android ADB desktop app
-	"balenaetcher"							# Flash OS images to SD cards and USB drives
 	"beeper"										# Universal chat app powered by Matrix
 	"calibre"										# E-book reader and manager
 	"charles"										# Web debugging Proxy application
 	"clickup"										# Productivity platform for tasks, docs, goals, and chat
 	"coconutbattery"						# Battery status and monitoring
-	"cursor"										# Write, edit, and chat about your code with AI
 	"dbeaver-community"
 	"dbngin"
 	"deezer"										# Music streaming service
@@ -369,6 +365,7 @@ ui_apps=(
 	"devtoys"										# Common development utilities
 	"discord"										# Chat and messaging app
 	"easyfind"									# Find files and folders quickly
+	"etcher"							# Flash OS images to SD cards and USB drives
 	"figma"
 	"finetune"									# Per-application volume mixer and audio router
 	"flixtools"
@@ -376,6 +373,7 @@ ui_apps=(
 	"ghostty"										# Modern, lightweight, and fast terminal emulator
 	"gitbutler"									# Git client for simultaneous branches
 	"gitup-app"									# Git interface focused on visual interaction
+	"grok-build-app"					# Write, edit, and chat about your code with AI
 	"hammerspoon"								# macOS automation tool
 	"handbrake-app"							# Open-source video transcoder
 	"harper-desktop"						# Grammar checker for developers
@@ -383,7 +381,7 @@ ui_apps=(
 	"iina"											# Media player
 	"iloader"										# iOS sideloading companion
 	"imageoptim"								# Image optimizer to a smaller size
-	"intellij-idea-ce"
+	"intellij-idea-oss"
 	"ios-app-signer"						# Signing iOS apps with a developer account
 	"iptvnator"									# Open-source IPTV, m3u and m3u8 player
 	"iterm2"
@@ -403,6 +401,7 @@ ui_apps=(
 	"macdown-3000"							# Markdown editor with live preview and syntax highlighting
 	"maciasl"
 	"messenger"									# Facebook Messenger
+	"macshot"												# Screenshot tool
 	"miro"											# Realtime collaborative whiteboard app
 	"mist"											# Utility to downloads macOS firmwares and installers
 	"ngrok"											# Reverse proxy, secure introspectable tunnels to localhost
@@ -411,7 +410,6 @@ ui_apps=(
 	"onyx"											# System maintenance and more
 	"openmtp"										# Android file transfer
 	"pearcleaner"								# Remove apps & leftover files
-	"pinentry-mac"
 	"podman-desktop"						# Desktop interface for Podman
 	"postman"										# API platform for building and using APIs
 	"proxyman"
@@ -427,7 +425,6 @@ ui_apps=(
 	"sourcetree"
 	"spacedrive"								# Open-source cross-platform file explorer
 	"spotify"
-	"sw33tlie/macshot/macshot"	# Screenshot tool
 	"rustdesk"									# Remote desktop software
 	"syncthing-app"							# Real-time continuous file synchronization GUI
 	"tempbox"										# Disposable email client
