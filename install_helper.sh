@@ -164,6 +164,18 @@ function brew_package_install {
 
 	print_package_status "$package_name" "Processing" "$FG_COLOR_YELLOW" "Checking if already installed..."
 
+	# Homebrew needs trust even to read a third-party cask's installed version.
+	if [[ "$target_name" == */*/* && "$target_name" != homebrew/* ]] && brew trust --help &> /dev/null; then
+		local trust_flag=--formula
+		if [[ " ${package_tokens[*]} " == *" --cask "* ]]; then
+			trust_flag=--cask
+		fi
+		if ! brew trust "$trust_flag" "$target_name" >> "$log_file" 2>&1; then
+			print_package_status "$package_name" "Trust failed" "$FG_COLOR_LIGHT_RED" "\n" | tee -a "$log_file"
+			return 1
+		fi
+	fi
+
 	package_version=$(is_brew_package_installed "$package_name" "${extra_flags[@]}" 2> /dev/null)
 	package_version_status=$?
 
@@ -172,15 +184,6 @@ function brew_package_install {
 		print_package_status "$package_name" "Already Installed" "$FG_COLOR_LIGHT_GREEN" "Version $package_version\n" | tee -a $log_file
 	else
 		print_package_status "$package_name" "Processing" "$FG_COLOR_YELLOW" "Not Installed, installing..."
-
-		# If installing from a third-party tap (e.g. user/repo/package), ensure tap is trusted
-		# Skip official taps like homebrew/cask
-		if [[ "$target_name" =~ ^([^/]+/[^/]+)/.+ && "$target_name" != homebrew/* ]]; then
-			local tap_name="${BASH_REMATCH[1]}"
-			if brew trust --help &> /dev/null; then
-				brew trust "$tap_name" >> "$log_file" 2>&1 || true
-			fi
-		fi
 
 		if $brew_command install "${package_tokens[@]}" >> "$log_file" 2>&1; then
 			clear_line
