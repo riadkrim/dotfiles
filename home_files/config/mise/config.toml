@@ -19,7 +19,7 @@ quiet = false
 # java = "25"
 
 dotnet = "latest"
-java = "temurin-21.0.13.1+2.0.LTS"
+java = "temurin-25"
 node = "26.15.1"
 "npm:npkill" = "latest"
 pnpm = "12.31.0"

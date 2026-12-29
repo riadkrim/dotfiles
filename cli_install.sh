@@ -196,7 +196,6 @@ developer_tools=(
 	"carthage"
 	"chisel"
 	"composer"
-	"dex2jar"
 	"diffutils"
 	"docker"										# Pack, ship and run any application as a lightweight container
 	"file-formula"
@@ -222,14 +221,12 @@ developer_tools=(
 	"mkcert"										# Simple tool to make locally-trusted development certificates
 	"nss"												# Libraries for security-enabled client and server applications
 	"ocaml"
-	"gradle"
 	"pinentry-mac"
 	"podman"										# Tool for managing OCI containers and pods
 	"perl"
 	"scrcpy"										# Display and control Android devices
 	"semgrep"										# Static analysis tool for finding bugs and security vulnerabilities
 	"shellcheck"								# Static analysis and linter for shell scripts
-	"sonar-scanner"
 	"swift-format"							# Formatting technology for Swift source code
 	"swiftlint"									# Tool to enforce Swift style and conventions
 	"svn"
@@ -505,9 +502,7 @@ echo
 print_title "Install x86_64 arch tools & apps:\n"
 arch_x86_64_only=(
 	"clementine"
-	"apktool"
 	"sonarqube"												# Requires Java
-	"sonar-scanner"										# Runs with sonarqube
 	"sonar-completion"								# Runs with sonarqube
 )
 arch_rosetta_compat=(
@@ -567,12 +562,14 @@ if command -v mise &> /dev/null; then
 	print_title "Install mise tools\n"
 	_init_mise bash
 	(cd "$HOME" && mise install) || print_warning "Could not install all configured mise tools"
+	register_mise_java || print_warning "Could not register the global mise JDK with macOS."
 else
 	print_warning "Skipping runtime installation. Install mise with 'brew install mise'."
 fi
 
 echo
 print_title "Install Android Development Environment\n"
+configure_gradle_jdks || print_warning "Could not disable automatic Gradle JDK downloads."
 install_android_env
 
 echo

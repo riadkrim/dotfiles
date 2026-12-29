@@ -374,6 +374,40 @@ function vscode_family_keybindings_symlink {
 	done
 }
 
+# Register the global mise JDK for macOS tools launched outside the shell.
+register_mise_java() {
+	local selected global_jdk
+	local directory="$HOME/Library/Java/JavaVirtualMachines"
+	local link="$directory/mise-java.jdk"
+
+	selected=$(mise --cd "$HOME" where java) || return 1
+	# mise refreshes this alias on install, including when the pinned version changes.
+	global_jdk="${selected%/*}/global"
+	[[ "$global_jdk" -ef "$selected" && -x "$global_jdk/bin/java" && -f "$global_jdk/Contents/Info.plist" ]] || return 1
+	mkdir -p "$directory" || return 1
+	if [[ -L "$link" ]]; then
+		[[ "$(readlink "$link")" == "$global_jdk" ]] && return 0
+		[[ "$(readlink "$link")" == */installs/java/global ]] || return 1
+	elif [[ -e "$link" ]]; then
+		return 1
+	fi
+	ln -sfn "$global_jdk" "$link"
+}
+
+# Keep Gradle on locally managed JDKs without replacing user properties.
+configure_gradle_jdks() {
+	local directory="${GRADLE_USER_HOME:-$HOME/.gradle}"
+	local properties="$directory/gradle.properties"
+	mkdir -p "$directory" || return 1
+	[[ -e "$properties" ]] || touch "$properties" || return 1
+	if grep -Eq '^[[:space:]]*org\.gradle\.java\.installations\.auto-download([:=[:space:]]|$)' "$properties"; then
+		sed -i '' -E 's/^[[:space:]]*org\.gradle\.java\.installations\.auto-download([:=[:space:]].*)?$/org.gradle.java.installations.auto-download=false/' "$properties"
+	else
+		[[ ! -s "$properties" || -z "$(tail -c 1 "$properties")" ]] || printf '\n' >> "$properties" || return 1
+		printf '%s\n' 'org.gradle.java.installations.auto-download=false' >> "$properties"
+	fi
+}
+
 # install_android_env()
 # Install Android development environment packages using sdkmanager
 # Checks for sdkmanager, sets ANDROID_HOME, fetches latest versions, and installs essential packages

@@ -116,6 +116,10 @@ Shell formatting uses shfmt. The workspace discourages `foxundermoon.shell-forma
 
 For each replacement, verify Homebrew availability and Gatekeeper compatibility on Apple Silicon.
 
+- [ ] Install dex2jar and JADX outside Homebrew using the shared mise-managed Temurin 25 JDK.
+  Verify that `d2j-dex2jar`, `jadx` and `jadx-gui` work without Homebrew's OpenJDK.
+- [ ] Revisit SonarScanner during the code quality review and decide whether Intel Macs still need APKTool.
+
 ## 🤝 Contributing
 
 Feel free to fork and customize for your own use! These dotfiles are highly personalized but may serve as inspiration.
