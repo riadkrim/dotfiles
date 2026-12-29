@@ -79,6 +79,7 @@ echo
 print_title "Register Brew Taps:\n"
 taps=(
 	"can1357/tap"
+	"nolight132/tap"
 	"openai/tools"
 	"santosh7017/androidfilesync"
 	"xykong/tap"
@@ -152,6 +153,7 @@ cli_tools=(
 	"topgrade"									# Upgrade all the things
 	"tpm"												# Plugin manager for tmux
 	"tree"
+	"tuios"											# Terminal UI OS (Terminal Multiplexer)
 	"yt-dlp"										# Audio/Video downloader
 	"zellij"										# A modern, extensible terminal multiplexer
 	"zoxide"										# Shell extension to navigate filesystem faster
@@ -284,6 +286,7 @@ cask_browsers=(
 	"firefox"										# Mozilla Web Browser
 	"helium-browser"						# Chromium-based web browser (Privacy Focus)
 	"responsively"							# Responsive web development Browser (Electron based)
+	"search-browser"						# WebKit-based web browser
 	"thebrowsercompany-dia"			# Chromium based web browser (AI Focused, The Browser Company)
 	"tor-browser"								# Web Browser focusing on Security
 	"zen"												# Zen Browser
@@ -297,11 +300,14 @@ ai_apps=(
 	"antigravity"								# Google Antigravity — agent orchestration platform
 	"antigravity-ide"						# Antigravity IDE — AI coding agent IDE (agy-ide)
 	"anythingllm"								# Chat with any LLM
+	"chatgpt"										# OpenAI's ChatGPT desktop app
 	"claude"										# Anthropic's official Claude AI desktop app
 	"claude-code"								# Anthropic's Terminal-based AI coding assistant
 	"codex"											# OpenAI's terminal-based AI coding agent
 	"conductor"									# Claude code parallelisation
+	"cuadriver"									# Background desktop automation driver for AI agents (cua-driver)
 	"google-gemini"							# Google's official Gemini AI desktop app
+	"herdr-app"									# Desktop workspace for terminals and coding agents
 	"jan"												# Offline AI chat tool
 	"kimi"											# AI chat assistant from Moonshot
 	"lm-studio"									# Discover, download, and run local LLMs
@@ -412,6 +418,7 @@ ui_apps=(
 	"signal"
 	"silentknight"
 	"sloth"
+	"nolight132/tap/sonora"			# Music streaming client
 	"sourcetree"
 	"spacedrive"								# Open-source cross-platform file explorer
 	"spotify"
@@ -490,6 +497,9 @@ print_title "Drivers and other Hardware apps (Cask)\n"
 drivers=(
 	"logi-options+"										# Logitech Options+
 )
+if [[ "$ENV_ARCH_NAME" == "$ENV_ARCH_ARM64" ]]; then
+	drivers+=("whatcable") # USB-C cable diagnostics
+fi
 brew_batch_install drivers[@] --cask
 
 ### ARCH TARGET APPS/TOOLS ###
