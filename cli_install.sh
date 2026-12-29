@@ -37,6 +37,7 @@ fi
 
 ### NOGO APPS/TOOLS & WHY ###
 # "android-file-transfer"   // Using alternative: OpenMTP / AndroidFileSync
+# "angry-ip-scanner"        // Homebrew disabled this cask on 2026-09-01 after a Gatekeeper check failed.
 # "arc"                     // Using alternative: Zen
 # "asdf"                    // Using alternative: mise
 # "atom"                    // Using alternative: VSCode
@@ -46,6 +47,7 @@ fi
 # "brave-browser"           // Using alternative: Zen
 # "cakebrew"                // Using alternative: applite
 # "cheatsheet"              // Using alternative: Keyclu
+# "cmux"                    // Using alternatives: Ghostty, Rex, and herdr
 # "dash3"                   // No more available in repo
 # "diff-so-fancy"           // Using alternative: git-delta
 # "dozer"                   // Using alternative: Hidden Bar - from mas as this is not native Apple Silicon
@@ -55,9 +57,11 @@ fi
 # "impactor"                // Disabled: Discontinued upstream
 # "jd-gui"                  // Unidentified developer (signature), no permission
 # "keepingyouawake"         // Using alternative: vorssaint
+# "logseq"                  // Using alternative: Obsidian
 # "macdown"                 // Using alternative: macdown-3000
 # "monitorcontrol"          // Using alternative: vorssaint
 # "neofetch"                // Using alternative: fastfetch (neofetch discontinued upstream)
+# "oclint"                  // Homebrew disabled this cask on 2026-09-01 after a Gatekeeper check failed.
 # "openssh"                 // OpenSSH does not support 'UseKeychain' option introduced in macOS 10.12.2+
 #                           // To use this version, add "IgnoreUnknown UseKeychain" in config file before using it.
 # "opera"                   // Using alternative: Zen
@@ -77,7 +81,6 @@ taps=(
 	"can1357/tap"
 	"openai/tools"
 	"santosh7017/androidfilesync"
-	"vitorgalvao/tiny-scripts"
 	"xykong/tap"
 )
 brew_register_taps taps[@]
@@ -149,8 +152,6 @@ cli_tools=(
 	"topgrade"									# Upgrade all the things
 	"tpm"												# Plugin manager for tmux
 	"tree"
-	"vitorgalvao/tiny-scripts/cask-repair"
-	"wifi-password"							# Show recorded WiFi password
 	"yt-dlp"										# Audio/Video downloader
 	"zellij"										# A modern, extensible terminal multiplexer
 	"zoxide"										# Shell extension to navigate filesystem faster
@@ -214,7 +215,6 @@ developer_tools=(
 	"httpie"
 	"ios-deploy"								# CLI to Install and debug iPhone apps
 	"jq"
-	"languagetool"							# Style and grammar checker
 	"mise"											# Polyglot runtime manager
 	"mitmproxy"
 	"mkcert"										# Simple tool to make locally-trusted development certificates
@@ -280,12 +280,9 @@ brew_batch_install image_tools[@]
 echo
 print_title "Install Browsers (Cask)\n"
 cask_browsers=(
-	"alex313031-thorium"				# Chromium based web browser (Performance & Privacy Focus)
 	"blisk"											# Chromium based web browser (Developer-oriented browser)
-	"chatgpt-atlas"							# OpenAI's Web Browser with ChatGPT built
 	"firefox"										# Mozilla Web Browser
 	"helium-browser"						# Chromium-based web browser (Privacy Focus)
-	"microsoft-edge"						# Microsoft Web Browser
 	"responsively"							# Responsive web development Browser (Electron based)
 	"thebrowsercompany-dia"			# Chromium based web browser (AI Focused, The Browser Company)
 	"tor-browser"								# Web Browser focusing on Security
@@ -302,7 +299,6 @@ ai_apps=(
 	"anythingllm"								# Chat with any LLM
 	"claude"										# Anthropic's official Claude AI desktop app
 	"claude-code"								# Anthropic's Terminal-based AI coding assistant
-	"cmux"											# Ghostty-based terminal for AI coding agents
 	"codex"											# OpenAI's terminal-based AI coding agent
 	"conductor"									# Claude code parallelisation
 	"google-gemini"							# Google's official Gemini AI desktop app
@@ -315,7 +311,6 @@ ai_apps=(
 	"opencode-desktop"					# Open-Source AI coding assistant (Electron based)
 	"openusage"									# AI usage tracker for Claude Code, Cursor, Codex, Copilot and more
 	"perplexity"								# AI-powered answer engine with Personal Computer agent
-	"github-copilot-for-xcode"	# GitHub Copilot for Xcode
 	"trae"											# AI code editor
 	"void"											# Open-Source AI code editor
 )
@@ -346,17 +341,14 @@ print_title "Install Applications (Cask)\n"
 ui_apps=(
 	"android-studio"
 	"androidfilesync"						# Android file transfer and management over WiFi or USB
-	"angry-ip-scanner"
 	"anydesk"
 	"appcleaner"
 	"applite"										# User-friendly GUI app for Homebrew
 	"asset-catalog-tinkerer"
-	"atuin-desktop"							# A modern, easy-to-use shell history manager
 	"aya"												# Android ADB desktop app
 	"beeper"										# Universal chat app powered by Matrix
 	"calibre"										# E-book reader and manager
 	"charles"										# Web debugging Proxy application
-	"clickup"										# Productivity platform for tasks, docs, goals, and chat
 	"coconutbattery"						# Battery status and monitoring
 	"dbeaver-community"
 	"dbngin"
@@ -395,12 +387,10 @@ ui_apps=(
 	"languagetool-desktop"			# Grammar, spelling and style suggestions
 	"latest"										# Shows latest app updates
 	"localsend"									# Open-source cross-platform alternative to AirDrop
-	"logseq"										# Open-source & Privacy-first platform for knowledge sharing and management
 	"lulu"											# Open-source firewall to block unknown outgoing connections
 	"maccy"
 	"macdown-3000"							# Markdown editor with live preview and syntax highlighting
 	"maciasl"
-	"messenger"									# Facebook Messenger
 	"macshot"												# Screenshot tool
 	"miro"											# Realtime collaborative whiteboard app
 	"mist"											# Utility to downloads macOS firmwares and installers
@@ -427,7 +417,6 @@ ui_apps=(
 	"spotify"
 	"rustdesk"									# Remote desktop software
 	"syncthing-app"							# Real-time continuous file synchronization GUI
-	"tempbox"										# Disposable email client
 	"thorium"										# Epub reader
 	"thunderbird"								# Email client
 	"transmission"							# BitTorrent client
@@ -441,7 +430,6 @@ ui_apps=(
 	"warp"											# Rust-based terminal
 	"wezterm"										# GPU-accelerated cross-platform terminal emulator and multiplexer
 	"whatsapp"									# WhatsApp Messenger
-	"whisky"										# Wine wrapper for macOS
 	"wwdc"
 	"xattred"
 	"xcodes-app"								# CLI to Manage multiple versions of Xcode
@@ -456,11 +444,7 @@ brew_batch_install ui_apps[@] --cask
 echo
 print_title "Install QuickLook Plugin (Cask)\n"
 ql_plugins=(
-	"qlcolorcode"
-	"qlgradle"
 	"qlmarkdown"
-	"qlstephen"
-	"quicklook-json"
 	"provisionql"
 	"syntax-highlight"					# Syntax highlighting for QuickLook
 )
@@ -490,14 +474,6 @@ fonts=(
 brew_batch_install fonts[@] --cask
 
 echo
-print_title "Install packages from 'Unidentified Developer' (Cask)\n"
-echo "Requires open authorization in 'System Preferences > Security & Privacy > General'"
-unidentified=(
-	"oclint"
-)
-brew_batch_install unidentified[@] --cask
-
-echo
 print_title "Install Cask packages with user action required\n"
 action_required=(
 	"docker-desktop"									# Requires Password | App to build and share containerised applications
@@ -520,24 +496,17 @@ echo
 print_title "Install x86_64 arch tools & apps:\n"
 arch_x86_64_only=(
 	"clementine"
-	"sequel-pro"
-	"sketch-toolbox"
-	"virtualbox"											# Requires Password
-	"virtualbox-extension-pack"
 	"apktool"
 	"sonarqube"												# Requires Java
 	"sonar-scanner"										# Runs with sonarqube
 	"sonar-completion"								# Runs with sonarqube
 )
 arch_rosetta_compat=(
-	"caption"
 	"charles"
 	"gas-mask"
 	"geektool"
 	"mkvtoolnix-app"									# Create, alter and inspect Matroska files (MKV)
 	"mkvtools"												# Create and edit Matroska files (MKV)
-	"openemu"
-	"opensim"
 	"pusher"
 	"stremio"													# Media streaming client
 )

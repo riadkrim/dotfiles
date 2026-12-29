@@ -109,6 +109,13 @@ The versions record that installation. Workspace recommendations use extension I
 
 Shell formatting uses shfmt. The workspace discourages `foxundermoon.shell-format` to avoid overlapping formatters.
 
+## Homebrew follow-up tasks
+
+- [ ] Find a maintained alternative to Angry IP Scanner for local network inventory on macOS.
+- [ ] Find a maintained alternative to OCLint for static analysis of C, C++ and Objective-C.
+
+For each replacement, verify Homebrew availability and Gatekeeper compatibility on Apple Silicon.
+
 ## 🤝 Contributing
 
 Feel free to fork and customize for your own use! These dotfiles are highly personalized but may serve as inspiration.

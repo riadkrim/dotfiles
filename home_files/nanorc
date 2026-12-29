@@ -3,4 +3,4 @@
 #
 # nano configuration file
 
-include "/opt/homebrew/opt/nano/share/nano/extra/*.nanorc"
+# Homebrew's system nanorc already includes the bundled syntax files.
