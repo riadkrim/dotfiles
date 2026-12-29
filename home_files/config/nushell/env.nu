@@ -1,13 +1,16 @@
 ## Nushell environment configuration
-## This file is symlinked to ~/.config/nushell/env.nu
-##
-## It wires Nushell to use the same Starship configuration as bash/zsh/etc.
+## ~/.config/nushell/env.nu
 
-# Path to the shared Starship configuration (reuse the same file as bash/zsh)
+# Share the Starship prompt configuration with Bash and Zsh.
 $env.STARSHIP_CONFIG = ($env.HOME | path join ".config" "starship" "starship.toml")
-
-# Explicitly tell Starship which shell is running
 $env.STARSHIP_SHELL = "nu"
+
+# Resolve project tools through mise when launched independently of Bash or Zsh.
+let mise_data = ($env.MISE_DATA_DIR? | default (($env.XDG_DATA_HOME? | default ($env.HOME | path join ".local" "share")) | path join "mise"))
+let mise_shims = ($mise_data | path join "shims")
+if ($mise_shims | path exists) {
+    $env.PATH = ($env.PATH | where {|dir| $dir != $mise_shims } | prepend $mise_shims)
+}
 
 # Atuin shell history — session UUID (must be set before config.nu sources init.nu)
 if not (which atuin | is-empty) {

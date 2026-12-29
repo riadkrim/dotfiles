@@ -1,8 +1,8 @@
 # cspell:disable
 # ~/.zprofile
 #
-# Role     : Login-time zsh setup (placeholder — nothing here yet)
+# Role     : Restore runtime priority after macOS path_helper
 # Loaded   : LOGIN zsh shells only
 # Order    : .zshenv → ❯ .zprofile → [.zshrc] → [.zlogin]
-# Notes    : shell.environment is already loaded by .zshenv; reserved for
-#            zsh login-specific config
+
+_export_mise_shims

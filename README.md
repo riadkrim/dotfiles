@@ -41,8 +41,8 @@ Want to install somewhere else? Just specify the path:
 ## 📋 What Gets Installed
 
 ### Package Managers
-- **Homebrew** - macOS package manager
-- **mise** - Runtime version management for Node.js, Java, Python, Ruby, Rust, and related tools
+- **Homebrew** - System utilities, applications and their required dependencies
+- **mise** - Runtime version management for Node.js, Java, Python, Ruby, Rust, uv and project-specific tools
 
 ### Development Tools
 - Git, Node.js, Python, Ruby, Rust

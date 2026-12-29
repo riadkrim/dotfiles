@@ -226,7 +226,6 @@ developer_tools=(
 	"pinentry-mac"
 	"podman"										# Tool for managing OCI containers and pods
 	"perl"
-	"ruby"
 	"scrcpy"										# Display and control Android devices
 	"semgrep"										# Static analysis tool for finding bugs and security vulnerabilities
 	"shellcheck"								# Static analysis and linter for shell scripts
@@ -236,7 +235,6 @@ developer_tools=(
 	"svn"
 	"tig"
 	"tuist"											# Manage Xcode projects
-	"uv"												# Extremely fast Python package installer and resolver
 	"vercel"										# Deploy and manage Vercel projects
 	"vim"
 	"watch"
