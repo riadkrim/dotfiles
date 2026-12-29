@@ -50,7 +50,7 @@ fi
 # "cmux"                    // Using alternatives: Ghostty, Rex, and herdr
 # "dash3"                   // No more available in repo
 # "diff-so-fancy"           // Using alternative: git-delta
-# "dozer"                   // Using alternative: Hidden Bar - from mas as this is not native Apple Silicon
+# "dozer"                   // Using alternative: Hidden Bar via Homebrew
 # "flux"                    // Using alternative: Night Shift built into macOS 10.12.4+ (Sierra +)
 # "gemini-cli"              // Using alternative: antigravity-cli
 # "google-chrome"           // Using alternative: Zen
@@ -416,6 +416,7 @@ ui_apps=(
 	"spacedrive"								# Open-source cross-platform file explorer
 	"spotify"
 	"rustdesk"									# Remote desktop software
+	"switchhosts"							# Manage and switch hosts profiles
 	"syncthing-app"							# Real-time continuous file synchronization GUI
 	"thorium"										# Epub reader
 	"thunderbird"								# Email client
@@ -503,11 +504,9 @@ arch_x86_64_only=(
 )
 arch_rosetta_compat=(
 	"charles"
-	"gas-mask"
 	"geektool"
 	"mkvtoolnix-app"									# Create, alter and inspect Matroska files (MKV)
 	"mkvtools"												# Create and edit Matroska files (MKV)
-	"pusher"
 	"stremio"													# Media streaming client
 )
 

@@ -87,14 +87,12 @@ mas_apps=(
 	"1440147259" # AdGuard-For-Safari
 
 	# Customization
-	"1452453066" # "Hidden Bar"
 	"1284863847" # Unsplash Wallpapers
 	"1181028777" # Flip Clock - Digital widgets
 	"1039633667" # Irvue
 	"1435296403" # Dynaper
 
 	# AI & Automation
-	"6714467650" # Perplexity AI
 	"1586435171" # Actions
 	"6753896649" # Mocolamma
 	"1453273600" # Data Jar
@@ -109,7 +107,6 @@ rosetta_apps=(
 	"407963104"  # Pixelmator-Classic (rosetta)
 	"568494494"  # Pocket (rosetta)
 	"512204619"  # Radiant Defense (rosetta)
-	"1147396723" # WhatsApp Desktop (rosetta)
 	"592679713"  # GitStatX (rosetta)
 )
 
