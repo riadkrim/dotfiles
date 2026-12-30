@@ -41,12 +41,20 @@ brew_register_taps() {
 		return 0
 	fi
 
+	local tap status=0
+	blocked_taps=()
 	for tap in "${taps[@]}"; do
-		brew tap "$tap"
-		if brew trust --help &> /dev/null; then
-			brew trust "$tap"
+		if $retrying && ! grep -Fq "brew $tap/" "$run_dir/selected"; then
+			continue
+		fi
+		if ! run_logged brew tap "$tap" ||
+			{ brew trust --help &>/dev/null && ! run_logged brew trust "$tap"; }; then
+			report_error "Tap setup failed for $tap"
+			blocked_taps+=("$tap")
+			status=1
 		fi
 	done
+	return "$status"
 }
 
 # is_brew_package_installed()
@@ -92,149 +100,78 @@ function is_brew_package_installed {
 	# For checking installed versions, Homebrew list expects the token (basename)
 	local check_name="${target_name##*/}"
 
-	brew_command="brew"
-
-	# If --cask is explicitly specified or implied, check cask only
-	if [[ $is_cask -eq 1 ]]; then
-		if result=$($brew_command list --cask --versions "$check_name" 2> /dev/null); then
-			echo "$result" | head -n 1 | cut -d " " -f2
-			true
-			return 0
-		fi
-		false
-		return 1
+	local result
+	local flags=()
+	if (( is_cask )); then
+		flags=(--cask)
+	elif (( is_formula )); then
+		flags=(--formula)
 	fi
-
-	# If --formula is explicitly specified, check formula only
-	if [[ $is_formula -eq 1 ]]; then
-		if result=$($brew_command list --formula --versions "$check_name" 2> /dev/null); then
-			echo "$result" | head -n 1 | cut -d " " -f2
-			true
-			return 0
-		fi
-		false
-		return 1
+	if ! result=$(brew list "${flags[@]}" --versions "$check_name" 2>/dev/null) || [[ -z $result ]]; then
+		# Some CLI tools are distributed as casks without an explicit --cask.
+		(( is_formula || is_cask )) && return 1
+		result=$(brew list --cask --versions "$check_name" 2>/dev/null) || return 1
 	fi
-
-	# Check if it's a formula
-	if result=$($brew_command list --versions "$check_name" 2> /dev/null); then
-		echo "$result" | head -n 1 | cut -d " " -f2
-		true
-		return 0
-	fi
-
-	# Check if it's a cask
-	if result=$($brew_command list --cask --versions "$check_name" 2> /dev/null); then
-		echo "$result" | head -n 1 | cut -d " " -f2
-		true
-		return 0
-	fi
-
-	# If not found in either formulas or casks
-	false
-	return 1
+	[[ -n $result ]] || return 1
+	printf '%s\n' "${result#* }"
 }
 
-# brew_package_install()
-# Install a Brew package after Checking if already installed
-# @param1 required, Package name, or package name with installation arguments
-# @param2+ optional, additional brew install flags (e.g. --cask)
-function brew_package_install {
-	if [[ $# -lt 1 || -z "$1" ]]; then
-		echo "${FUNCNAME[0]}() :: bad_arguments"
-		return "$EXIT_FAILURE"
-	fi
-
-	brew_command="brew"
-	package_name=$1
+brew_package_install() {
+	local name=$1 version tap trust_flag=--formula
+	local tokens=()
+	read -r -a tokens <<< "$name"
 	shift
-	local extra_flags=("$@")
-	log_file="output.file"
-
-	local -a package_tokens
-	read -r -a package_tokens <<< "$package_name"
-	package_tokens+=("${extra_flags[@]}")
-	local target_name=""
-	for token in "${package_tokens[@]}"; do
-		if [[ "$token" != -* ]]; then
-			target_name="$token"
-			break
+	selected brew "$name" || return 0
+	print_package_status "$name" Processing "$FG_COLOR_YELLOW" "Checking installation..."
+	for tap in "${blocked_taps[@]}"; do
+		if [[ $name == "$tap/"* ]]; then
+			package_result brew "$name" Skipped "Tap unavailable: $tap"
+			return 1
 		fi
 	done
-
-	print_package_status "$package_name" "Processing" "$FG_COLOR_YELLOW" "Checking if already installed..."
-
-	# Homebrew needs trust even to read a third-party cask's installed version.
-	if [[ "$target_name" == */*/* && "$target_name" != homebrew/* ]] && brew trust --help &> /dev/null; then
-		local trust_flag=--formula
-		if [[ " ${package_tokens[*]} " == *" --cask "* ]]; then
-			trust_flag=--cask
-		fi
-		if ! brew trust "$trust_flag" "$target_name" >> "$log_file" 2>&1; then
-			print_package_status "$package_name" "Trust failed" "$FG_COLOR_LIGHT_RED" "\n" | tee -a "$log_file"
+	if [[ $name == */*/* && $name != homebrew/* ]] && brew trust --help &>/dev/null; then
+		[[ " $* " == *" --cask "* ]] && trust_flag=--cask
+		if ! brew trust "$trust_flag" "$name" >> "$log_file" 2>&1; then
+			package_result brew "$name" Failed "Trust failed"
 			return 1
 		fi
 	fi
-
-	package_version=$(is_brew_package_installed "$package_name" "${extra_flags[@]}" 2> /dev/null)
-	package_version_status=$?
-
-	clear_line
-	if [[ $package_version_status == 0 ]]; then
-		print_package_status "$package_name" "Already Installed" "$FG_COLOR_LIGHT_GREEN" "Version $package_version\n" | tee -a $log_file
+	if version=$(is_brew_package_installed "$name" "$@"); then
+		package_result brew "$name" Already "$version"
+	elif ! brew install "${tokens[@]}" "$@" >> "$log_file" 2>&1; then
+		package_result brew "$name" Failed "brew install failed"
+	elif version=$(is_brew_package_installed "$name" "$@"); then
+		package_result brew "$name" Installed "$version"
 	else
-		print_package_status "$package_name" "Processing" "$FG_COLOR_YELLOW" "Not Installed, installing..."
-
-		if $brew_command install "${package_tokens[@]}" >> "$log_file" 2>&1; then
-			clear_line
-
-			local success_msg=""
-			if package_version=$(is_brew_package_installed "$package_name" "${extra_flags[@]}" 2> /dev/null); then
-				success_msg="Version $package_version"
-			fi
-
-			print_package_status "$package_name" "Installation successful" "$FG_COLOR_LIGHT_GREEN" "$success_msg\n" | tee -a "$log_file"
-
-		else
-			clear_line
-			print_package_status "$package_name" "Installation failed" "$FG_COLOR_LIGHT_RED" "\n" | tee -a "$log_file"
-		fi
+		package_result brew "$name" Failed "Installation could not be verified"
 	fi
 }
 
-# brew_batch_install()
-# Install a list of Brew packages
-# @param1 required, an array of brew packages, or list of brew packages with installation arguments
-# @param2+ optional, additional brew flags to pass to every package (e.g. --cask)
-function brew_batch_install {
-	if [[ $# -lt 1 || -z "$1" ]]; then
-		echo "${FUNCNAME[0]}() :: bad_arguments"
-		return "$EXIT_FAILURE"
-	fi
-
-	declare -a packages=("${!1}")
+brew_batch_install() {
+	[[ -n $1 ]] || return 1
+	local packages=("${!1}") package status=0
 	shift
-	local extra_flags=("$@")
-
 	for package in "${packages[@]}"; do
-		brew_package_install "$package" "${extra_flags[@]}"
+		brew_package_install "$package" "$@" || status=1
 	done
+	return "$status"
 }
 
-# mas_batch_install()
-# Install a list of mas applications
-# @param1 required, an array of mas app identifiers
-function mas_batch_install {
-	if [[ $# -ne 1 || -z "$1" ]]; then
-		echo "${FUNCNAME[0]}() :: bad_arguments"
-		return "$EXIT_FAILURE"
-	fi
-
-	declare -a packages=("${!1}")
-
+mas_batch_install() {
+	local packages=("${!1}") package status=0
 	for package in "${packages[@]}"; do
-		mas install "$package"
+		selected mas "$package" || continue
+		if [[ -n $mas_blocker ]]; then
+			package_result mas "$package" Skipped "$mas_blocker" || status=1
+		elif grep -Eq "^[[:space:]]*$package([[:space:]]|$)" "$run_dir/mas-list"; then
+			package_result mas "$package" Already "App Store"
+		elif run_logged mas install "$package"; then
+			package_result mas "$package" Installed "App Store"
+		else
+			package_result mas "$package" Failed "mas install failed" || status=1
+		fi
 	done
+	return "$status"
 }
 
 # add_acceptable_shell()
@@ -254,7 +191,7 @@ function add_acceptable_shell {
 	fi
 
 	if [[ -n $shell_path ]] && ! grep -q "$shell_path" /etc/shells; then
-		echo "$shell_path" | sudo tee -a /etc/shells
+		echo "$shell_path" | sudo tee -a /etc/shells || return 1
 
 		# Change the current user default shell to the new one
 		if $make_default_shell && command -v chsh &> /dev/null; then
@@ -308,6 +245,7 @@ function dotfiles_symlink {
 
 		# Skip if the link is the same
 		if [[ -L $link_name && $(readlink "$link_name") == "$file_path" ]]; then
+			link_count=$((link_count + 1))
 			continue
 		fi
 

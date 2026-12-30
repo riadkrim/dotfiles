@@ -6,10 +6,16 @@
 # Install dotfiles and symlinks
 
 # Include required libraries
-source ./std.sh
-source ./pretty-print.sh
-source ./install_helper.sh
-source ./home_files/shell.utils
+source ./mas_installer.sh || exit 1
+
+report_start cli_install.sh "$@" || exit $?
+
+# A store-only retry should not require Homebrew or touch its packages.
+if $retrying && ! grep -q '^brew ' "$run_dir/selected"; then
+	install_store_apps
+	report_finish
+	exit $?
+fi
 
 ### ENVIRONMENT DETECTION ###
 txt_attr_name=$(txt_attr "$FG_COLOR_LIGHT_GREEN")
@@ -21,17 +27,27 @@ print_title "Install and/or update Homebrew:\n"
 
 brew_export_shell_environment
 
-if command -v brew &> /dev/null; then
-	echo "Already installed, updating"
-	brew update
-	brew upgrade
-else
-	echo "Not installed, installing"
-	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
-
-	if brew_export_shell_environment && ! command -v brew &> /dev/null; then
-		echo "Brew not installed, aborting."
-		exit "$EXIT_FAILURE"
+if ! command -v brew &>/dev/null; then
+	if $retrying || ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh) ||
+		! /bin/bash -c "$installer" || ! brew_export_shell_environment || ! command -v brew &>/dev/null; then
+		report_error "Homebrew unavailable. Run the full installer."
+		# Preserve the previous retry list if bootstrap fails.
+		preserve_retry=true
+		report_finish
+		exit 1
+	fi
+elif ! $retrying; then
+	if run_logged brew update; then
+		updated=unknown
+		before_ok=false
+		brew list --versions > "$run_dir/before" 2>> "$log_file" && before_ok=true
+		run_logged brew upgrade || report_error "Homebrew upgrade failed"
+		if $before_ok && brew list --versions > "$run_dir/after" 2>> "$log_file"; then
+			updated=$(awk 'FILENAME == ARGV[1] {old[$1]=$2; next}
+				$1 in old && old[$1] != $2 {n++} END {print n+0}' "$run_dir/before" "$run_dir/after")
+		fi
+	else
+		report_error "Homebrew update failed. Upgrade skipped."
 	fi
 fi
 
@@ -160,26 +176,24 @@ cli_tools=(
 )
 brew_batch_install cli_tools[@]
 
-# Generate atuin nushell init file (sourced by ~/.config/nushell/config.nu)
-echo
-print_title "Generate atuin nushell init file\n"
-mkdir -p "$HOME/.local/share/atuin"
-if command -v atuin &>/dev/null; then
-	atuin init nu > "$HOME/.local/share/atuin/init.nu"
-	echo "✓ Generated ~/.local/share/atuin/init.nu"
-else
-	touch "$HOME/.local/share/atuin/init.nu"
-	echo "⚠ atuin not found — created empty stub at ~/.local/share/atuin/init.nu"
-fi
-
-# Generate zoxide nushell init file (sourced by ~/.config/nushell/config.nu)
-mkdir -p "$HOME/.local/share/zoxide"
-if command -v zoxide &>/dev/null; then
-	zoxide init nushell --cmd cd > "$HOME/.local/share/zoxide/init.nu"
-	echo "✓ Generated ~/.local/share/zoxide/init.nu"
-else
-	touch "$HOME/.local/share/zoxide/init.nu"
-	echo "⚠ zoxide not found — created empty stub at ~/.local/share/zoxide/init.nu"
+if ! $retrying; then
+	for tool in atuin zoxide; do
+		init_dir="$HOME/.local/share/$tool"
+		if ! mkdir -p "$init_dir"; then
+			report_error "Cannot create $init_dir"
+			continue
+		fi
+		if [[ $tool == atuin ]]; then
+			init_args=(init nu)
+		else
+			init_args=(init nushell --cmd cd)
+		fi
+		if ! command -v "$tool" >/dev/null || ! "$tool" "${init_args[@]}" > "$run_dir/$tool.nu" 2>> "$log_file" ||
+			! cp "$run_dir/$tool.nu" "$init_dir/init.nu"; then
+			touch "$init_dir/init.nu"
+			report_error "Could not initialize $tool for Nushell"
+		fi
+	done
 fi
 
 echo
@@ -526,62 +540,68 @@ if [ "$ENV_ARCH_NAME" == "$ENV_ARCH_X86_64" ]; then
 	fi
 fi
 
-echo
-print_title "Cleanup\n"
-echo "Cleanup in progress..."
-cleanup_output=$(brew cleanup -s 2>&1)
-echo "Cleanup finished"
-echo "$cleanup_output" | grep "^==>" | tail -1
-rm -rf "$(brew --cache)" 2> /dev/null
-
-echo
-print_title "Brew packages installation DONE!\n"
-
-echo
-print_title "Refreshing brew environment variables...\n"
-# From shell.utils: Refresh brew environment variables (specifically ANDROID_HOME)
-if _export_brew_packages_environment 2> /dev/null; then
-	echo "Environment variables refreshed successfully."
-else
-	echo "Error: Failed to refresh environment variables."
-fi
-
-echo
-print_title "Dotfiles installation\n"
-dotfiles_symlink "home_files"
-vscode_family_keybindings_symlink
-
-echo
-print_title "Update user default Shell (Requires Password):\n"
-add_acceptable_shell "$(command -v bash)" default
-add_acceptable_shell "$(command -v zsh)"
-
-# Install global defaults from ~/.config/mise/config.toml without rewriting pins.
-if command -v mise &> /dev/null; then
-	echo
-	print_title "Install mise tools\n"
-	_init_mise bash
-	(cd "$HOME" && mise install) || print_warning "Could not install all configured mise tools"
-	register_mise_java || print_warning "Could not register the global mise JDK with macOS."
-else
-	print_warning "Skipping runtime installation. Install mise with 'brew install mise'."
-fi
-
-echo
-print_title "Install Android Development Environment\n"
-configure_gradle_jdks || print_warning "Could not disable automatic Gradle JDK downloads."
-install_android_env
-
-echo
-print_title "Git author information\n"
-if ./git_user_setup.sh; then
-	if command -v dolt &> /dev/null; then
-		./dolt_user_sync.sh || print_warning "Dolt author setup did not complete"
+if ! $retrying; then
+	if (( failed || skipped || ${#errors[@]} )); then
+		print_warning "Preserving the Homebrew cache after errors."
+	elif run_logged brew cleanup -s; then
+		if cache=$(brew --cache) && [[ -n $cache && $cache != / ]]; then
+			rm -rf "$cache" || report_error "Homebrew cache removal failed"
+		else
+			report_error "Homebrew cache path unavailable"
+		fi
+	else
+		report_error "Homebrew cleanup failed"
 	fi
-else
-	print_warning "Git author setup did not complete"
+
+	echo
+	print_title "Refreshing brew environment variables...\n"
+	# From shell.utils: Refresh brew environment variables (specifically ANDROID_HOME)
+	if _export_brew_packages_environment 2> /dev/null; then
+		echo "Environment variables refreshed successfully."
+	else
+		report_error "Failed to refresh environment variables."
+	fi
+
+	echo
+	print_title "Dotfiles installation\n"
+	dotfiles_symlink "home_files" || report_error "dotfiles_symlink failed"
+	vscode_family_keybindings_symlink || report_error "vscode_family_keybindings_symlink failed"
+
+	echo
+	print_title "Update user default Shell (Requires Password):\n"
+	add_acceptable_shell "$(command -v bash)" default || report_error "add_acceptable_shell failed"
+	add_acceptable_shell "$(command -v zsh)" || report_error "add_acceptable_shell failed"
+
+	# Install global defaults from ~/.config/mise/config.toml without rewriting pins.
+	if command -v mise &> /dev/null; then
+		echo
+		print_title "Install mise tools\n"
+		_init_mise bash
+		if (cd "$HOME" && run_logged mise install); then
+			register_mise_java || report_error "Could not register the global mise JDK with macOS."
+		else
+			report_error "mise install failed. JDK registration skipped."
+		fi
+	else
+		report_error "Skipping runtime installation. Install mise with 'brew install mise'."
+	fi
+
+	echo
+	print_title "Install Android Development Environment\n"
+	configure_gradle_jdks || report_error "Could not disable automatic Gradle JDK downloads."
+	install_android_env || report_error "install_android_env failed"
+
+	echo
+	print_title "Git author information\n"
+	if ./git_user_setup.sh; then
+		if command -v dolt &> /dev/null; then
+			./dolt_user_sync.sh || report_error "Dolt author setup did not complete"
+		fi
+	else
+		report_error "Git author setup did not complete"
+	fi
+
 fi
 
-echo
-print_title "Install Mac AppStore Apps\n"
-./mas_installer.sh
+install_store_apps
+report_finish

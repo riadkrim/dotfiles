@@ -72,6 +72,26 @@ cd ~/Developer/dotfiles
 ./cli_install.sh
 ```
 
+## Installation reports and retries
+
+`./cli_install.sh` combines Homebrew and Mac App Store results. Run `./mas_installer.sh` for the store alone.
+Each run prints elapsed time, package counts, failures and the log path. Homebrew upgrades are counted
+separately because an upgraded package can also appear in the installer lists. If the inventory is
+unavailable, the upgrade count is shown as `unknown`.
+
+Logs live under `${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/logs/` in a private directory per run.
+Review command output for personal information before sharing a log.
+
+| Last run | Retry failed and blocked packages |
+| --- | --- |
+| Combined installer | `./cli_install.sh --retry` |
+| App Store only | `./mas_installer.sh --retry` |
+
+Each entry point keeps its own retry list. Retries use the current package declarations and skip
+upgrades, cleanup, dotfiles and account setup. Rerun the full installer for setup errors.
+An installation exits nonzero if any package failed, a prerequisite blocked an installation,
+or a setup step reported an error. A retry with nothing pending exits successfully.
+
 ## 📝 Configuration
 
 After installation, top-level entries in `~/Developer/dotfiles/home_files/` are symlinked into your home directory with a leading dot. Existing files are moved to `~/.dotfiles.old`.

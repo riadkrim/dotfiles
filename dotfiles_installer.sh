@@ -64,7 +64,8 @@ safe_cd() {
   fi
 }
 
-# Cleanup function for interrupted operations
+# Called by the INT and TERM traps below.
+# shellcheck disable=SC2329
 cleanup() {
   echo
   echo
@@ -350,7 +351,7 @@ print_title "=========================================="
 echo
 safe_cd "$DOTFILES_DESTINATION"
 INSTALL_EXIT=0
-. cli_install.sh || INSTALL_EXIT=$?
+./cli_install.sh || INSTALL_EXIT=$?
 cd - > /dev/null || true
 
 # Final summary
