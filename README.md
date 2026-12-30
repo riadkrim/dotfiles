@@ -99,6 +99,14 @@ Run `bash tests/install_audit.sh` and `bash tests/install_report.sh` for simulat
 
 ## Installation reports and retries
 
+Full installs load one Homebrew snapshot after tap setup. A missing entry, alias or
+multi-version formula falls back to a direct version check. If Python 3 or the snapshot
+is unavailable, installation continues with individual checks. New Homebrew installs
+are verified directly, and targeted retries skip the bulk snapshot.
+
+Both entry points read App Store IDs once per run and check them in memory. Neither
+manager reuses inventory between runs. Use `--audit` for bundle and receipt diagnostics.
+
 `./cli_install.sh` combines Homebrew and Mac App Store results. Run `./mas_installer.sh` for the store alone.
 Each run prints elapsed time, package counts, failures and the log path. Homebrew upgrades are counted
 separately because an upgraded package can also appear in the installer lists. If the inventory is

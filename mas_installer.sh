@@ -53,7 +53,7 @@ install_store_apps() {
 		! open -a "App Store" ||
 		! read -rn 1 -p "Sign in, then press any key to continue "; then
 		mas_blocker="App Store setup interrupted"
-	elif ! mas list > "$run_dir/mas-list" 2>> "$log_file"; then
+	elif ! load_mas_inventory; then
 		mas_blocker="mas list failed"
 	fi
 

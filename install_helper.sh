@@ -57,6 +57,42 @@ brew_register_taps() {
 	return "$status"
 }
 
+# Bash 3.2 has indexed arrays only. Keep the snapshot in this process.
+# A miss is never conclusive: installs can add dependencies during the run.
+load_brew_inventory() {
+	brew_inventory=()
+	local snapshot row
+	if command -v python3 >/dev/null && [[ -r ./install_inventory.py ]] &&
+		snapshot=$(set -o pipefail; brew info --json=v2 --installed | command python3 -IB ./install_inventory.py) 2>> "$log_file"; then
+		while IFS= read -r row; do
+			[[ -n $row ]] && brew_inventory+=("$row")
+		done <<< "$snapshot"
+	else
+		print_warning "Homebrew snapshot unavailable. Using individual checks."
+	fi
+}
+
+cached_brew_version() {
+	local key="$1:$2 " row
+	for row in "${brew_inventory[@]}"; do
+		if [[ $row == "$key"* ]]; then
+			printf '%s\n' "${row#* }"
+			return 0
+		fi
+	done
+	return 1
+}
+
+load_mas_inventory() {
+	local listing id rest
+	mas_ids=" "
+	listing=$(mas list 2>> "$log_file") || return 1
+	while read -r id rest; do
+		[[ $id =~ ^[0-9]+$ ]] && mas_ids+="$id "
+	done <<< "$listing"
+	return 0
+}
+
 # is_brew_package_installed()
 # Check if a brew package is already installed
 # brew command must be installed
@@ -97,7 +133,18 @@ function is_brew_package_installed {
 		is_cask=1
 	fi
 
-	# For checking installed versions, Homebrew list expects the token (basename)
+	if [[ ${verify_live:-false} != true ]] && (( ${#brew_inventory[@]} )); then
+		if (( ! is_cask && ! is_formula )) && cached_brew_version brew "$target_name"; then
+			return 0
+		fi
+		if (( ! is_cask )) && cached_brew_version formula "$target_name"; then
+			return 0
+		fi
+		if (( ! is_formula )) && cached_brew_version cask "$target_name"; then
+			return 0
+		fi
+	fi
+
 	local check_name="${target_name##*/}"
 
 	local result
@@ -140,7 +187,12 @@ brew_package_install() {
 		package_result brew "$name" Already "$version"
 	elif ! brew install "${tokens[@]}" "$@" >> "$log_file" 2>&1; then
 		package_result brew "$name" Failed "brew install failed"
-	elif version=$(is_brew_package_installed "$name" "$@"); then
+	elif version=$(verify_live=true is_brew_package_installed "$name" "$@"); then
+		# Cache the verified result only for the same declaration type.
+		local kind=brew
+		[[ " $* " == *" --cask "* ]] && kind=cask
+		[[ " $* " == *" --formula "* ]] && kind=formula
+		brew_inventory+=("$kind:$name $version")
 		package_result brew "$name" Installed "$version"
 	else
 		package_result brew "$name" Failed "Installation could not be verified"
@@ -163,9 +215,10 @@ mas_batch_install() {
 		selected mas "$package" || continue
 		if [[ -n $mas_blocker ]]; then
 			package_result mas "$package" Skipped "$mas_blocker" || status=1
-		elif grep -Eq "^[[:space:]]*$package([[:space:]]|$)" "$run_dir/mas-list"; then
+		elif [[ $mas_ids == *" $package "* ]]; then
 			package_result mas "$package" Already "App Store"
 		elif run_logged mas install "$package"; then
+			mas_ids+="$package "
 			package_result mas "$package" Installed "App Store"
 		else
 			package_result mas "$package" Failed "mas install failed" || status=1

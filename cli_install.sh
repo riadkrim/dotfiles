@@ -106,6 +106,12 @@ taps=(
 )
 package_group tap taps[@]
 
+# Retry lists are small. Avoid a full inventory scan for targeted repairs.
+brew_inventory=()
+if ! $audit_mode && ! $retrying; then
+	load_brew_inventory
+fi
+
 installation_section "Install Shells:\n"
 shells=(
 	"bash"

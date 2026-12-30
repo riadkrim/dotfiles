@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp cli_install.sh mas_installer.sh install_{helper,report}.sh std.sh pretty-print.sh "$work"
+cp install_inventory.py cli_install.sh mas_installer.sh install_{helper,report}.sh std.sh pretty-print.sh "$work"
 cd "$work"
 mkdir home_files bin
 export HOME="$work" XDG_STATE_HOME="$work/state with spaces" PATH="$work/bin:/usr/bin:/bin"
@@ -27,6 +27,8 @@ cat > bin/brew <<'STUB'
 #!/bin/bash
 echo "brew $*" >> "$calls"
 case "$1" in
+	info)
+		echo '{"formulae":[{"name":"bash","tap":"homebrew/core","installed":[{"version":"2"}]}],"casks":[{"token":"chatgpt","tap":"homebrew/cask","installed":"1"}]}' ;;
 	list)
 		if [[ $# == 2 ]]; then
 			if [[ -f upgraded ]]; then echo "bash 2"; else echo "bash 1"; fi
@@ -66,6 +68,9 @@ expect_failure() {
 state="$XDG_STATE_HOME/dotfiles"
 expect_failure ./cli_install.sh
 grep -q 'Failed: 2' output
+[[ $(grep -c '^brew info --json=v2 --installed$' calls) == 1 ]]
+if grep -Eq '^brew list .* (bash|chatgpt)$' calls; then exit 1; fi
+[[ $(grep -c '^mas list$' calls) == 1 ]]
 grep -q 'package checks): 1' output
 grep -q 'download error' "$state"/logs/*/install.log
 grep -q 'store error' "$state"/logs/*/install.log
@@ -77,6 +82,8 @@ touch fixed
 : > calls
 ./cli_install.sh --retry <<< xx > output
 grep -q 'Newly installed: 2' output
+[[ $(grep -c '^brew list --cask --versions firefox$' calls) == 2 ]]
+if grep -q '^brew info' calls; then exit 1; fi
 grep -q 'Total package checks: 2' output
 [[ ! -s "$state/cli_install.sh.retry" ]]
 [[ $(grep -c ' install ' calls) == 2 ]]
