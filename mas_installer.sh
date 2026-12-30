@@ -8,11 +8,45 @@
 source ./install_helper.sh || exit 1
 source ./install_report.sh || exit 1
 
+audit_mode=false
+audit_items=()
+
+# Route declarations through the same architecture checks in both modes.
+package_group() {
+	local manager=$1 group=$2
+	shift 2
+	if $audit_mode; then
+		local item
+		[[ $1 == --cask ]] && manager=cask
+		for item in "${!group}"; do
+			audit_items+=("$manager:$item")
+		done
+	else
+		case $manager in
+			tap) brew_register_taps "$group" ;;
+			brew) brew_batch_install "$group" "$@" ;;
+			mas) mas_batch_install "$group" ;;
+		esac
+	fi
+}
+
+installation_section() {
+	if ! $audit_mode; then
+		echo
+		print_title "$1"
+	fi
+}
+
+audit_packages() {
+	store_groups || return 2
+	python3 -B ./install_audit.py "$1" "${audit_items[@]}"
+}
+
 install_store_apps() {
 	if $retrying && ! grep -q '^mas ' "$run_dir/selected"; then
 		return 0
 	fi
-	local mas_blocker="" status=0
+	local mas_blocker=""
 	if ! command -v mas &>/dev/null; then
 		mas_blocker="mas unavailable"
 	elif ! read -rn 1 -p "Press any key to launch the App Store " ||
@@ -23,9 +57,12 @@ install_store_apps() {
 		mas_blocker="mas list failed"
 	fi
 
-	### Apps Install ###
-	echo
-	print_title "Install Apps\n"
+	store_groups
+}
+
+store_groups() {
+	local status=0
+	installation_section "Install Apps\n"
 	mas_apps=(
 
 		# Unused
@@ -100,7 +137,7 @@ install_store_apps() {
 		"6738511300" # Microsoft Copilot
 		"6787279954" # Kassis – Dictée vocale
 	)
-	mas_batch_install mas_apps[@] || status=1
+	package_group mas mas_apps[@] || status=1
 
 	rosetta_apps=(
 		"935235287"  # Encrypto-Secure-Your-Files (rosetta)
@@ -113,14 +150,19 @@ install_store_apps() {
 	if [ "$ENV_ARCH_NAME" == "$ENV_ARCH_X86_64" ]; then
 		# If arch is emulated
 		if [ "$(sysctl -in sysctl.proc_translated)" = "1" ]; then
-			print_title "Install Rosetta Apps\n"
+			installation_section "Install Rosetta Apps\n"
 		fi
-		mas_batch_install rosetta_apps[@] || status=1
+		package_group mas rosetta_apps[@] || status=1
 	fi
 	return "$status"
 }
 
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	if [[ $# == 1 && $1 == --audit ]]; then
+		audit_mode=true
+		audit_packages mas
+		exit $?
+	fi
 	report_start mas_installer.sh "$@" || exit $?
 	install_store_apps
 	report_finish

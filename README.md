@@ -72,6 +72,31 @@ cd ~/Developer/dotfiles
 ./cli_install.sh
 ```
 
+## Read-only package audit
+
+Run from the repository root with Python 3.9+, Homebrew and `mas` available on PATH.
+The App Store-only command needs Python and `mas`.
+
+```bash
+./cli_install.sh --audit    # Homebrew and Mac App Store
+./mas_installer.sh --audit  # Mac App Store only
+```
+
+The audit uses the current architecture's installer lists. It prints findings to the terminal
+without starting setup, changing packages or trust, opening the App Store, or updating retry lists.
+Homebrew auto-update and automatic Spotlight indexing by `mas` are disabled during inventory checks.
+
+- Homebrew checks include aliases, explicitly requested extras, missing or disabled packages,
+  broken receipts, missing app bundles, taps, trust and explicitly named package sources.
+  Dependency-only installations are excluded from extras.
+- App Store checks use IDs. A matching name with a different ID is flagged for review.
+  With JSON-capable `mas`, the combined audit also checks installed app bundle IDs for overlap.
+  Results depend on what Spotlight and Homebrew can see.
+- Exit codes are `0` for no findings, `1` for differences and `2` for an incomplete inventory.
+  A package can appear in more than one category. Additional packages are informational.
+
+Run `bash tests/install_audit.sh` and `bash tests/install_report.sh` for simulated checks.
+
 ## Installation reports and retries
 
 `./cli_install.sh` combines Homebrew and Mac App Store results. Run `./mas_installer.sh` for the store alone.

@@ -8,47 +8,52 @@
 # Include required libraries
 source ./mas_installer.sh || exit 1
 
-report_start cli_install.sh "$@" || exit $?
+if [[ $# == 1 && $1 == --audit ]]; then
+	audit_mode=true
+else
+	report_start cli_install.sh "$@" || exit $?
 
-# A store-only retry should not require Homebrew or touch its packages.
-if $retrying && ! grep -q '^brew ' "$run_dir/selected"; then
-	install_store_apps
-	report_finish
-	exit $?
-fi
-
-### ENVIRONMENT DETECTION ###
-txt_attr_name=$(txt_attr "$FG_COLOR_LIGHT_GREEN")
-print_title "Environment: $txt_attr_name $ENV_OS_NAME $ENV_OS_VERSION ($ENV_OS_BUILD_VERSION) | $ENV_ARCH_NAME""$reset_all\n"
-
-### INSTALL ###
-echo
-print_title "Install and/or update Homebrew:\n"
-
-brew_export_shell_environment
-
-if ! command -v brew &>/dev/null; then
-	if $retrying || ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh) ||
-		! /bin/bash -c "$installer" || ! brew_export_shell_environment || ! command -v brew &>/dev/null; then
-		report_error "Homebrew unavailable. Run the full installer."
-		# Preserve the previous retry list if bootstrap fails.
-		preserve_retry=true
+	# A store-only retry should not require Homebrew or touch its packages.
+	if $retrying && ! grep -q '^brew ' "$run_dir/selected"; then
+		install_store_apps
 		report_finish
-		exit 1
+		exit $?
 	fi
-elif ! $retrying; then
-	if run_logged brew update; then
-		updated=unknown
-		before_ok=false
-		brew list --versions > "$run_dir/before" 2>> "$log_file" && before_ok=true
-		run_logged brew upgrade || report_error "Homebrew upgrade failed"
-		if $before_ok && brew list --versions > "$run_dir/after" 2>> "$log_file"; then
-			updated=$(awk 'FILENAME == ARGV[1] {old[$1]=$2; next}
-				$1 in old && old[$1] != $2 {n++} END {print n+0}' "$run_dir/before" "$run_dir/after")
+
+	### ENVIRONMENT DETECTION ###
+	txt_attr_name=$(txt_attr "$FG_COLOR_LIGHT_GREEN")
+	print_title "Environment: $txt_attr_name $ENV_OS_NAME $ENV_OS_VERSION ($ENV_OS_BUILD_VERSION) | $ENV_ARCH_NAME""$reset_all\n"
+
+	### INSTALL ###
+	echo
+	print_title "Install and/or update Homebrew:\n"
+
+	brew_export_shell_environment
+
+	if ! command -v brew &>/dev/null; then
+		if $retrying || ! installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh) ||
+			! /bin/bash -c "$installer" || ! brew_export_shell_environment || ! command -v brew &>/dev/null; then
+			report_error "Homebrew unavailable. Run the full installer."
+			# Preserve the previous retry list if bootstrap fails.
+			preserve_retry=true
+			report_finish
+			exit 1
 		fi
-	else
-		report_error "Homebrew update failed. Upgrade skipped."
+	elif ! $retrying; then
+		if run_logged brew update; then
+			updated=unknown
+			before_ok=false
+			brew list --versions > "$run_dir/before" 2>> "$log_file" && before_ok=true
+			run_logged brew upgrade || report_error "Homebrew upgrade failed"
+			if $before_ok && brew list --versions > "$run_dir/after" 2>> "$log_file"; then
+				updated=$(awk 'FILENAME == ARGV[1] {old[$1]=$2; next}
+					$1 in old && old[$1] != $2 {n++} END {print n+0}' "$run_dir/before" "$run_dir/after")
+			fi
+		else
+			report_error "Homebrew update failed. Upgrade skipped."
+		fi
 	fi
+
 fi
 
 ### NOGO APPS/TOOLS & WHY ###
@@ -91,8 +96,7 @@ fi
 # "vagrant"                 // On demand
 # "vagrant-manager"         // Runs with Vagrant
 
-echo
-print_title "Register Brew Taps:\n"
+installation_section "Register Brew Taps:\n"
 taps=(
 	"can1357/tap"
 	"nolight132/tap"
@@ -100,10 +104,9 @@ taps=(
 	"santosh7017/androidfilesync"
 	"xykong/tap"
 )
-brew_register_taps taps[@]
+package_group tap taps[@]
 
-echo
-print_title "Install Shells:\n"
+installation_section "Install Shells:\n"
 shells=(
 	"bash"
 	"bash-completion@2"
@@ -111,10 +114,9 @@ shells=(
 	"nushell"
 	"zsh"
 )
-brew_batch_install shells[@]
+package_group brew shells[@]
 
-echo
-print_title "Install cli tools\n"
+installation_section "Install cli tools\n"
 cli_tools=(
 	"1password-cli"
 	"aria2"											# Download utility
@@ -174,9 +176,9 @@ cli_tools=(
 	"zellij"										# A modern, extensible terminal multiplexer
 	"zoxide"										# Shell extension to navigate filesystem faster
 )
-brew_batch_install cli_tools[@]
+package_group brew cli_tools[@]
 
-if ! $retrying; then
+if ! $audit_mode && ! $retrying; then
 	for tool in atuin zoxide; do
 		init_dir="$HOME/.local/share/$tool"
 		if ! mkdir -p "$init_dir"; then
@@ -196,8 +198,7 @@ if ! $retrying; then
 	done
 fi
 
-echo
-print_title "Install developer cli tools\n"
+installation_section "Install developer cli tools\n"
 developer_tools=(
 	"beekeeper-studio"					# SQL editor and database manager
 	"navicat-premium-lite"			# Database development and administration tool
@@ -259,10 +260,9 @@ developer_tools=(
 	"xcodes"										# Manage multiple versions of Xcode
 	"yazi"											# Modern, lightweight, and fast terminal file manager
 )
-brew_batch_install developer_tools[@]
+package_group brew developer_tools[@]
 
-echo
-print_title "Update built-in macOS tools to last GNU version\n"
+installation_section "Update built-in macOS tools to last GNU version\n"
 built_in_update=(
 	"emacs"
 	"gpatch"
@@ -270,26 +270,23 @@ built_in_update=(
 	"make"
 	"nano"
 )
-brew_batch_install built_in_update[@]
+package_group brew built_in_update[@]
 
-echo
-print_title "Update non-GNU commands\n"
+installation_section "Update non-GNU commands\n"
 non_gnu=(
 	"less"
 )
-brew_batch_install non_gnu[@]
+package_group brew non_gnu[@]
 
-echo
-print_title "Install Image Tools\n"
+installation_section "Install Image Tools\n"
 image_tools=(
 	"fftw"
 	"graphicsmagick"
 	"imagemagick"
 )
-brew_batch_install image_tools[@]
+package_group brew image_tools[@]
 
-echo
-print_title "Install Browsers (Cask)\n"
+installation_section "Install Browsers (Cask)\n"
 cask_browsers=(
 	"blisk"											# Chromium based web browser (Developer-oriented browser)
 	"firefox"										# Mozilla Web Browser
@@ -300,10 +297,9 @@ cask_browsers=(
 	"tor-browser"								# Web Browser focusing on Security
 	"zen"												# Zen Browser
 )
-brew_batch_install cask_browsers[@] --cask
+package_group brew cask_browsers[@] --cask
 
-echo
-print_title "Install AI Apps (Cask)\n"
+installation_section "Install AI Apps (Cask)\n"
 ai_apps=(
 	"agent-orchestrator"				# Orchestrator for running parallel coding agents
 	"antigravity"								# Google Antigravity — agent orchestration platform
@@ -329,10 +325,9 @@ ai_apps=(
 	"trae"											# AI code editor
 	"void"											# Open-Source AI code editor
 )
-brew_batch_install ai_apps[@] --cask
+package_group brew ai_apps[@] --cask
 
-echo
-print_title "Install AI Tools (CLI)\n"
+installation_section "Install AI Tools (CLI)\n"
 ai_tools=(
 	"antigravity-cli"						# Antigravity CLI — terminal interface for agents (agy)
 	"herdr"											# Agent multiplexer that lives in your terminal
@@ -341,18 +336,16 @@ ai_tools=(
 	"pi-coding-agent"						# AI agent toolkit / coding agent from the command-line
 	"skills"										# Open agent skills ecosystem CLI (skills.sh)
 )
-brew_batch_install ai_tools[@]
+package_group brew ai_tools[@]
 
-echo
-print_title "Install Speech & Voice Apps (Cask)\n"
+installation_section "Install Speech & Voice Apps (Cask)\n"
 speech_apps=(
 	"fluidvoice"								# Offline voice-to-text dictation app with AI enhancement
 	"typewhisper"								# Speech-to-text and AI text processing
 )
-brew_batch_install speech_apps[@] --cask
+package_group brew speech_apps[@] --cask
 
-echo
-print_title "Install Applications (Cask)\n"
+installation_section "Install Applications (Cask)\n"
 ui_apps=(
 	"android-studio"
 	"androidfilesync"						# Android file transfer and management over WiFi or USB
@@ -456,27 +449,24 @@ ui_apps=(
 	"zed"												# Multiplayer code editor
 	"zeplin"
 )
-brew_batch_install ui_apps[@] --cask
+package_group brew ui_apps[@] --cask
 
-echo
-print_title "Install QuickLook Plugin (Cask)\n"
+installation_section "Install QuickLook Plugin (Cask)\n"
 ql_plugins=(
 	"qlmarkdown"
 	"provisionql"
 	"syntax-highlight"					# Syntax highlighting for QuickLook
 )
-brew_batch_install ql_plugins[@] --cask
+package_group brew ql_plugins[@] --cask
 
-echo
-print_title "Install ScreenSavers (Cask)\n"
+installation_section "Install ScreenSavers (Cask)\n"
 screensavers=(
 	"aerial"													# Apple TV Aerial screensaver
 	"fliqlo"													# Flip clock screensaver
 )
-brew_batch_install screensavers[@] --cask
+package_group brew screensavers[@] --cask
 
-echo
-print_title "Install Fonts (Cask)\n"
+installation_section "Install Fonts (Cask)\n"
 fonts=(
 	"font-noto-nerd-font"							# NotoMono Nerd Font + Mono/Propo
 	"font-roboto-mono-nerd-font"			# RobotoMono Nerd Font (default) + Mono/Propo
@@ -488,10 +478,9 @@ fonts=(
 	"font-lilex-nerd-font"						# Lilex Nerd Font + Mono/Propo
 	"font-ubuntu-mono-nerd-font"			# UbuntuMono Nerd Font + Mono/Propo
 )
-brew_batch_install fonts[@] --cask
+package_group brew fonts[@] --cask
 
-echo
-print_title "Install Cask packages with user action required\n"
+installation_section "Install Cask packages with user action required\n"
 action_required=(
 	"docker-desktop"									# Requires Password | App to build and share containerised applications
 	"karabiner-elements"							# Requires Password | Keyboard customizer for macOS
@@ -499,21 +488,19 @@ action_required=(
 	"sdformatter"											# Requires Password | Formatter for SD cards
 	"sf-symbols"											# Requires Password | Apple SF Symbols app
 )
-brew_batch_install action_required[@] --cask
+package_group brew action_required[@] --cask
 
-echo
-print_title "Drivers and other Hardware apps (Cask)\n"
+installation_section "Drivers and other Hardware apps (Cask)\n"
 drivers=(
 	"logi-options+"										# Logitech Options+
 )
 if [[ "$ENV_ARCH_NAME" == "$ENV_ARCH_ARM64" ]]; then
 	drivers+=("whatcable") # USB-C cable diagnostics
 fi
-brew_batch_install drivers[@] --cask
+package_group brew drivers[@] --cask
 
 ### ARCH TARGET APPS/TOOLS ###
-echo
-print_title "Install x86_64 arch tools & apps:\n"
+installation_section "Install x86_64 arch tools & apps:\n"
 arch_x86_64_only=(
 	"clementine"
 	"sonarqube"												# Requires Java
@@ -528,16 +515,19 @@ arch_rosetta_compat=(
 )
 
 if [ "$ENV_ARCH_NAME" == "$ENV_ARCH_X86_64" ]; then
-	echo
-	print_title "Install x86_64 arch tools & apps:\n"
-	brew_batch_install arch_x86_64_only[@]
+	installation_section "Install x86_64 arch tools & apps:\n"
+	package_group brew arch_x86_64_only[@]
 
 	# If arch is emulated
 	if [ "$(sysctl -in sysctl.proc_translated)" = "1" ]; then
-		echo
-		print_title "Install Rosetta apps:\n"
-		brew_batch_install arch_rosetta_compat[@]
+		installation_section "Install Rosetta apps:\n"
+		package_group brew arch_rosetta_compat[@]
 	fi
+fi
+
+if $audit_mode; then
+	audit_packages all
+	exit $?
 fi
 
 if ! $retrying; then
