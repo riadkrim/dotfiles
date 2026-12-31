@@ -156,8 +156,8 @@
 	# 3 way merge method showing common-ancestor in conflict hunks [merge | diff3]
 	conflictStyle = zdiff3
 
-	# merge strategy: fast-forward by default
-	ff = true
+	# Require a fast-forward when merging branches.
+	ff = only
 
 [mergetool]
 	keepBackup = false                # post merge backup files clean up
@@ -174,9 +174,9 @@
 	# template = ~/.stCommitMsg
 
 [pull]
-	# pull strategy: fetch than rebase preserving merge commits
-	# values are [true: old versions, preserve: >= 1.8.5, merges: >= 2.18]
-	rebase = merges
+	# Stop on divergence so the source branch can be rebased explicitly.
+	ff = only
+	rebase = false
 
 [push]
 	# push only current branch to its upstream tracked target
