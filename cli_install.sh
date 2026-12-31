@@ -217,6 +217,7 @@ developer_tools=(
 	"carthage"
 	"chisel"
 	"composer"
+	"crane"											# Inspect and manage images in container registries
 	"diffutils"
 	"docker"										# Pack, ship and run any application as a lightweight container
 	"file-formula"
