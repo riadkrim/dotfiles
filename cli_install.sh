@@ -241,6 +241,7 @@ developer_tools=(
 	"mise"											# Polyglot runtime manager
 	"mitmproxy"
 	"mkcert"										# Simple tool to make locally-trusted development certificates
+	"notation"									# Sign and verify container images and other OCI artifacts
 	"nss"												# Libraries for security-enabled client and server applications
 	"ocaml"
 	"pinentry-mac"
